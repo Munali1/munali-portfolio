@@ -6,6 +6,7 @@ type FormState = "idle" | "loading" | "success" | "error";
 
 export default function ContactForm() {
   const [status, setStatus] = useState<FormState>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -27,12 +28,18 @@ export default function ContactForm() {
       });
 
       if (!response.ok) {
-        throw new Error("Request failed");
+        const data = await response.json().catch(() => null);
+        setErrorMessage(
+          data?.error ?? "Something went wrong. Please try again."
+        );
+        setStatus("error");
+        return;
       }
 
       form.reset();
       setStatus("success");
     } catch {
+      setErrorMessage("Network error. Please check your connection and try again.");
       setStatus("error");
     }
   };
@@ -88,8 +95,8 @@ export default function ContactForm() {
         </p>
       ) : null}
       {status === "error" ? (
-        <p className="text-sm text-rose-500">
-          Something went wrong. Please try again.
+        <p className="text-sm text-rose-500" role="alert">
+          {errorMessage}
         </p>
       ) : null}
     </form>
